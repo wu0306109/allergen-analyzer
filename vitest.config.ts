@@ -1,4 +1,3 @@
-import { storybookTest } from '@storybook/addon-vitest/vitest-plugin';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tsconfigPaths from 'vite-tsconfig-paths';
@@ -14,24 +13,29 @@ export default defineConfig({
   test: {
     projects: [
       {
-        extends: true,
-        plugins: [
-          // The plugin will run tests for the stories defined in your Storybook config
-          // See options at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon#storybooktest
-          storybookTest({ configDir: path.join(dirname, '.storybook') }),
-        ],
         test: {
-          name: 'storybook',
-          browser: {
-            enabled: true,
-            headless: true,
-            provider: 'playwright',
-            instances: [{ browser: 'chromium' }],
-          },
+          name: 'unit',
+          environment: 'jsdom',
           setupFiles: ['.storybook/vitest.setup.ts'],
+          include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
         },
       },
     ],
   },
   plugins: [tsconfigPaths()],
+  optimizeDeps: {
+    include: [
+      '@testing-library/jest-dom',
+      '@testing-library/jest-dom/matchers',
+    ],
+  },
+  resolve: {
+    alias: {
+      'sb-original': path.join(dirname, 'src/test/__mocks__/sb-original'),
+      '@storybook/nextjs-vite': path.join(
+        dirname,
+        'src/test/__mocks__/empty.js',
+      ),
+    },
+  },
 });
